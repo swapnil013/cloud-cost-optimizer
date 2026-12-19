@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=33" />
+  <link rel="stylesheet" href="/static/styles.css?v=34" />
 </head>
 <body class="app-body">
   <div id="gate" class="gate"><p>Loading…</p></div>
@@ -22,13 +22,14 @@
         </div>
       </div>
       <nav class="nav" aria-label="FinOps workflow">
+        <p class="nav-label">Workspace</p>
         <button type="button" class="nav-item is-active" data-view="overview">Overview</button>
         <button type="button" class="nav-item" data-view="import">Import</button>
         <button type="button" class="nav-item" data-view="recommendations">Waste <em class="nav-badge" id="badge-open">0</em></button>
         <button type="button" class="nav-item" data-view="spend">Spend</button>
       </nav>
-      <p class="nav-flow">Import → scan → CLI → spend</p>
       <div class="sidebar-foot">
+        <p class="nav-flow">Import → scan → export CLI</p>
         <div class="org-chip">
           <strong id="org-name">—</strong>
           <span id="org-id">—</span>
@@ -567,6 +568,6 @@
     </div>
   </aside>
 
-  <script src="/static/app.js?v=32"></script>
+  <script src="/static/app.js?v=34"></script>
 </body>
 </html>

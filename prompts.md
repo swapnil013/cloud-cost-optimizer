@@ -153,3 +153,33 @@ Also UI alignment got disturbed and please review all md files and test before c
 **Agent actions:** Restored 50/50 auth layout + `auth-hero-copy` vertical balance; reviewed submission MDs; ran pytest; committed and pushed to https://github.com/swapnil013/cloud-cost-optimizer
 
 ---
+
+## Prompt 11 — Server down
+
+```
+http://127.0.0.1:8000/ is not running
+```
+
+**Agent actions:** Restarted uvicorn on 127.0.0.1:8000; verified `/login` 200 and `/api/health` ok.
+
+---
+
+## Prompt 12 — UI misalignment (auth foot + sidebar flow)
+
+```
+I can see Workspace-isolated · PBKDF2 auth · Andela take-home on signup page and after logging in it shows "Import → scan → CLI → spend" on left side which doesn't look aligned please review everything UI should be aligned all functionalities and sub functionalities should be in working state
+```
+
+**Agent actions:** Softened auth hero footers; moved/styled sidebar `nav-flow` into foot; restored missing settings/empty-state CSS; smoke-tested APIs (25/25) and pytest (13 passed).
+
+---
+
+## Prompt 13 — Validate Phase 3 vibe coding + final submission checklist
+
+```
+once testing is done then also validate it "4. Phase 3: The Vibe Coding Workflow … 5. Final Submission …" is in place properly as discussed in chat earlier
+```
+
+**Agent actions:** Confirmed Prompt 1 matches required Lead Architect kickoff; Cursor-only audit in `prompts.md`; all five submission artifacts present and checked in `SUBMISSION_CHECKLIST.md`; public repo on `swapnil013`; cloud teardown confirmation present; re-tested and pushed UI polish.
+
+---
