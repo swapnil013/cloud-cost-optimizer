@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in · Aether</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=33" />
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <aside class="auth-hero">
+      <div class="auth-brand">
+        <div class="mark">Æ</div>
+        <div>
+          <strong>Aether</strong>
+          <span>FinOps console</span>
+        </div>
+      </div>
+      <div class="auth-hero-copy">
+        <h1>Find cloud waste. Export the fix.</h1>
+        <p>Ingest AWS and Azure billing, detect orphans and idle spend, then ship human-gated decommission CLI — never auto-run.</p>
+        <ol class="auth-steps">
+          <li><b>Import</b> billing CSV or inventory JSON</li>
+          <li><b>Scan</b> for unattached disks, idle VMs, aged snapshots</li>
+          <li><b>Review</b> and export remediation packs</li>
+        </ol>
+      </div>
+      <p class="auth-foot">Workspace-isolated · PBKDF2 auth · Andela take-home</p>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        <p class="eyebrow">Welcome back</p>
+        <h2>Sign in</h2>
+        <p class="auth-help">Use your workspace email to open the FinOps console.</p>
+
+        <form id="login-form" class="auth-form">
+          <label>Email
+            <input type="email" id="email" name="email" required autocomplete="username" placeholder="you@company.com" />
+          </label>
+          <label>Password
+            <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+          </label>
+          <div class="auth-row">
+            <a class="auth-link" href="/forgot-password">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="login-btn">Sign in</button>
+          <p class="status error" id="login-error" hidden></p>
+        </form>
+
+        <div class="demo-creds">
+          <p class="hint">Demo workspace</p>
+          <button type="button" class="cred" data-email="alex@northwind.io" data-password="aether2024">
+            <strong>Alex Rivera · FinOps Analyst</strong>
+            <span>alex@northwind.io</span>
+          </button>
+          <button type="button" class="cred" data-email="jordan@northwind.io" data-password="aether2024">
+            <strong>Jordan Lee · Platform Engineer</strong>
+            <span>jordan@northwind.io</span>
+          </button>
+        </div>
+
+        <p class="auth-switch">No account? <a class="auth-link" href="/signup">Create one</a></p>
+      </div>
+      <p class="auth-credit">Swapnil Pandey</p>
+    </main>
+  </div>
+  <script src="/static/auth-login.js?v=24"></script>
+</body>
+</html>

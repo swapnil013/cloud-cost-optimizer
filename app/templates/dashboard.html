@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether · FinOps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=33" />
+</head>
+<body class="app-body">
+  <div id="gate" class="gate"><p>Loading…</p></div>
+
+  <div id="shell" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="mark">Æ</div>
+        <div>
+          <strong>Aether</strong>
+          <span>FinOps</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="FinOps workflow">
+        <button type="button" class="nav-item is-active" data-view="overview">Overview</button>
+        <button type="button" class="nav-item" data-view="import">Import</button>
+        <button type="button" class="nav-item" data-view="recommendations">Waste <em class="nav-badge" id="badge-open">0</em></button>
+        <button type="button" class="nav-item" data-view="spend">Spend</button>
+      </nav>
+      <p class="nav-flow">Import → scan → CLI → spend</p>
+      <div class="sidebar-foot">
+        <div class="org-chip">
+          <strong id="org-name">—</strong>
+          <span id="org-id">—</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <button type="button" class="sidebar-backdrop" id="sidebar-backdrop" hidden aria-label="Close menu"></button>
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-ghost" id="btn-sidebar" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="true">☰</button>
+          <h1 class="page-title" id="page-title">Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="period-chip" id="period-chip">—</span>
+          <div class="page-actions" id="page-actions">
+            <button type="button" class="btn" id="btn-scan">Scan orphans</button>
+            <button type="button" class="btn btn-primary" id="btn-export-cli">Export CLI pack</button>
+          </div>
+          <div class="user-menu" id="user-menu">
+            <button type="button" class="user-chip" id="user-menu-btn" aria-expanded="false">
+              <div class="avatar" id="user-avatar">A</div>
+              <strong id="user-name">—</strong>
+              <span class="chev">▾</span>
+            </button>
+            <div class="user-dropdown" id="user-dropdown" hidden>
+              <p class="user-dd-meta" id="user-role">—</p>
+              <button type="button" class="user-dd-item" data-goto="settings">Settings</button>
+              <button type="button" class="user-dd-item" id="btn-logout">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <!-- HOME -->
+        <section class="view is-active" id="view-overview" data-view="overview">
+          <div id="empty-workspace" class="empty-hero" hidden>
+            <p class="empty-eyebrow">Your workspace</p>
+            <h2>Connect cloud cost data</h2>
+            <p class="empty-copy">
+              Upload AWS or Azure billing exports (CSV/JSON) and inventory to find orphaned resources—
+              unattached disks, idle VMs—and get the decommission CLI for each finding.
+            </p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" data-goto="import">Go to Import</button>
+              <button type="button" class="btn" id="btn-load-samples">Load sample estate</button>
+            </div>
+            <p class="empty-hint" id="load-samples-status"></p>
+          </div>
+
+          <div id="populated-workspace">
+            <div class="pulse-banner" id="overview-pulse">
+              <div class="pulse-main">
+                <p class="eyebrow">Workspace pulse</p>
+                <h2 id="pulse-headline">Loading workspace…</h2>
+                <p class="pulse-copy" id="pulse-narrative">Import billing, scan for orphans, then review findings one by one.</p>
+                <div class="pulse-actions">
+                  <button type="button" class="btn btn-primary" id="btn-next-review">Review &amp; get CLI</button>
+                  <button type="button" class="btn" data-goto="recommendations">All waste</button>
+                </div>
+                <p class="pulse-next" id="next-step-copy">Open the top finding, confirm pre-checks, copy the CLI.</p>
+              </div>
+              <div class="grade" title="FinOps grade from open waste vs spend">
+                <span class="grade-letter" id="grade-letter">—</span>
+                <span class="grade-label">Grade</span>
+              </div>
+            </div>
+            <span id="next-step-title" hidden></span>
+            <span id="page-sub" hidden></span>
+
+            <section class="snapshot snapshot-4" id="snapshot">
+              <article>
+                <label>Period spend</label>
+                <div class="val" id="k-spend">—</div>
+                <small id="k-period">This period</small>
+              </article>
+              <article class="accent">
+                <label>Open waste</label>
+                <div class="val" id="k-waste">—</div>
+                <small id="k-waste-pct">Recoverable /mo</small>
+              </article>
+              <article>
+                <label>Awaiting review</label>
+                <div class="val" id="k-open">—</div>
+                <small id="k-critical">Open findings</small>
+              </article>
+              <article>
+                <label>Annual if fixed</label>
+                <div class="val" id="k-annual">—</div>
+                <small id="k-quick">— quick wins</small>
+              </article>
+            </section>
+
+            <div class="panel plan-panel mt" id="savings-plan">
+              <div class="panel-h">
+                <div>
+                  <h2>30-day savings plan</h2>
+                  <p class="sub">Clear order of work — easy wins this week, bigger $ next</p>
+                </div>
+                <button type="button" class="btn" id="btn-export-week">Export this week’s CLI</button>
+              </div>
+              <div class="plan-grid">
+                <div>
+                  <h3 class="panel-subh">This week · low effort</h3>
+                  <div class="plan-list" id="plan-week"></div>
+                </div>
+                <div>
+                  <h3 class="panel-subh">This month · highest $</h3>
+                  <div class="plan-list" id="plan-month"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-overview mt">
+              <div class="panel panel-queue">
+                <div class="panel-h">
+                  <div>
+                    <h2>Fix queue</h2>
+                    <p class="sub">Highest recoverable $ first — review, then export CLI</p>
+                  </div>
+                  <button type="button" class="link" data-goto="recommendations">See all</button>
+                </div>
+                <div class="fix-queue" id="top-recos"></div>
+              </div>
+              <div class="panel">
+                <div class="panel-h">
+                  <div>
+                    <h2>Spend vs waste</h2>
+                    <p class="sub" id="hint-period">Latest billing period</p>
+                  </div>
+                </div>
+                <h3 class="panel-subh">By cloud</h3>
+                <div class="bars" id="bars-provider"></div>
+                <h3 class="panel-subh mt-sm">Waste by type</h3>
+                <div class="bars" id="bars-waste"></div>
+              </div>
+            </div>
+            <div id="sim-host" hidden>
+              <span id="welcome-title"></span>
+              <div id="welcome-banner"></div>
+              <div id="feature-map"></div>
+              <div id="sim-pct"></div>
+              <div id="sim-label"></div>
+              <div id="sim-mo"></div>
+              <div id="sim-yr"></div>
+              <div id="sim-notes"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FINDINGS -->
+        <section class="view" id="view-recommendations" data-view="recommendations" hidden>
+          <p class="view-lead">Orphaned and idle resources in this workspace. Review each finding and copy the decommission CLI.</p>
+          <div class="portfolio">
+            <div><label>Per month</label><strong id="p-monthly">—</strong></div>
+            <div><label>Per year</label><strong id="p-annual">—</strong></div>
+            <div><label>Open</label><strong id="p-open">—</strong></div>
+            <div><label>Easy</label><strong id="p-quick">—</strong></div>
+            <div><label>High risk</label><strong id="p-risk">—</strong></div>
+          </div>
+          <div class="panel">
+            <div class="filters">
+              <input type="search" id="f-search" placeholder="Search…" />
+              <select id="f-provider"><option value="">All clouds</option><option value="aws">AWS</option><option value="azure">Azure</option></select>
+              <select id="f-category">
+                <option value="">All types</option>
+                <option value="unattached_disk">Unattached disk</option>
+                <option value="idle_vm">Idle VM</option>
+                <option value="oversized_compute">Rightsizing</option>
+                <option value="idle_database">Idle database</option>
+                <option value="unattached_ip">Unattached IP</option>
+                <option value="old_snapshot">Old snapshot</option>
+                <option value="unused_nat">Unused NAT</option>
+                <option value="stopped_instance_billed">Stopped billed</option>
+                <option value="missing_tags">Missing tags</option>
+              </select>
+              <select id="f-effort"><option value="">Any effort</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+              <select id="f-sort"><option value="savings">Highest $</option><option value="effort">Easiest</option><option value="risk">Highest risk</option></select>
+            </div>
+            <div class="table-scroll mt">
+              <table class="data">
+                <thead>
+                  <tr><th>Finding</th><th>Cloud</th><th>Type</th><th>Effort</th><th>Risk</th><th>$/mo</th><th>$/yr</th><th></th></tr>
+                </thead>
+                <tbody id="reco-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- COSTS -->
+        <section class="view" id="view-spend" data-view="spend" hidden>
+          <p class="view-lead">Explore period spend by service and budget burn. Open Alerts for spikes and audit.</p>
+          <div class="panel toolbar-panel">
+            <div class="filters" id="cost-filters">
+              <select id="c-provider" aria-label="Cloud">
+                <option value="">All clouds</option>
+                <option value="aws">AWS</option>
+                <option value="azure">Azure</option>
+              </select>
+              <select id="c-service-sort" aria-label="Service sort">
+                <option value="spend_desc">Services: highest spend</option>
+                <option value="spend_asc">Services: lowest spend</option>
+                <option value="name">Services: A–Z</option>
+              </select>
+              <select id="c-budget" aria-label="Budget status">
+                <option value="">All budgets</option>
+                <option value="alert">Over threshold only</option>
+                <option value="ok">Within limit only</option>
+              </select>
+              <input type="search" id="c-search" placeholder="Search services or budgets…" aria-label="Search costs" />
+            </div>
+            <p class="filter-meta" id="cost-filter-meta">—</p>
+          </div>
+          <div class="grid-2 mt">
+            <div class="panel"><div class="panel-h"><h2>Trend</h2></div><div class="bars" id="bars-trend"></div></div>
+            <div class="panel"><div class="panel-h"><h2>Top services</h2></div><div class="bars" id="bars-service"></div></div>
+          </div>
+          <div class="grid-2 mt">
+            <div class="panel"><div class="panel-h"><h2>Budgets</h2></div><div class="list" id="budget-list"></div></div>
+            <div class="panel">
+              <div class="panel-h"><h2>Alerts</h2><button type="button" class="btn" id="btn-alert-sweep">Refresh</button></div>
+              <div class="list" id="anomaly-list"></div>
+              <div class="list mt" id="alert-list"></div>
+            </div>
+          </div>
+          <div class="panel mt" hidden>
+            <div class="bars" id="bars-capability"></div>
+            <div class="list" id="audit-list"></div>
+          </div>
+        </section>
+
+        <!-- DATA -->
+        <section class="view" id="view-import" data-view="import" hidden>
+          <p class="view-lead">Upload billing/inventory for this workspace, then explore resources and accounts.</p>
+          <div class="panel">
+            <div class="panel-h"><h2>Upload</h2></div>
+            <form id="ingest-form" class="ingest">
+              <select name="provider" required>
+                <option value="aws">AWS</option>
+                <option value="azure">Azure</option>
+              </select>
+              <input type="file" name="file" accept=".csv,.json" required />
+              <button type="submit" class="btn btn-primary">Import</button>
+            </form>
+            <p class="status" id="ingest-status"></p>
+            <div class="data-demo-row">
+              <button type="button" class="btn" id="btn-load-samples-data">Load sample estate</button>
+              <span class="hint">AWS + Azure inventory &amp; billing → scan orphans → Findings with CLI</span>
+            </div>
+          </div>
+          <div class="panel mt">
+            <div class="panel-h"><h2>Sample files</h2></div>
+            <div class="sample-grid" id="sample-grid"></div>
+          </div>
+          <div class="panel mt">
+            <div class="panel-h">
+              <div>
+                <h2>Resources</h2>
+                <p class="filter-meta" id="inv-filter-meta">—</p>
+              </div>
+            </div>
+            <div class="filters" id="inv-filters">
+              <input type="search" id="inv-q" placeholder="Search name, ID, size…" aria-label="Search resources" />
+              <select id="inv-provider" aria-label="Cloud">
+                <option value="">All clouds</option>
+                <option value="aws">AWS</option>
+                <option value="azure">Azure</option>
+              </select>
+              <select id="inv-type" aria-label="Resource type">
+                <option value="">All types</option>
+              </select>
+              <select id="inv-region" aria-label="Region">
+                <option value="">All regions</option>
+              </select>
+              <select id="inv-sort" aria-label="Sort resources">
+                <option value="cost_desc">Highest $/mo</option>
+                <option value="cost_asc">Lowest $/mo</option>
+                <option value="name">Name A–Z</option>
+                <option value="cpu">Highest CPU</option>
+                <option value="type">Type A–Z</option>
+              </select>
+            </div>
+            <div class="table-scroll">
+              <table class="data">
+                <thead><tr><th>Name</th><th>Type</th><th>Cloud</th><th>Size</th><th>CPU</th><th>Region</th><th>$/mo</th></tr></thead>
+                <tbody id="inv-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel mt">
+            <div class="panel-h">
+              <div>
+                <h2>Accounts</h2>
+                <p class="filter-meta" id="acct-filter-meta">—</p>
+              </div>
+            </div>
+            <div class="filters" id="acct-filters">
+              <input type="search" id="acct-q" placeholder="Search account name or ID…" aria-label="Search accounts" />
+              <select id="acct-provider" aria-label="Cloud">
+                <option value="">All clouds</option>
+                <option value="aws">AWS</option>
+                <option value="azure">Azure</option>
+              </select>
+              <select id="acct-sort" aria-label="Sort accounts">
+                <option value="name">Name A–Z</option>
+                <option value="provider">Cloud</option>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </div>
+            <div class="table-scroll">
+              <table class="data">
+                <thead><tr><th>Name</th><th>Cloud</th><th>Account ID</th><th>Since</th></tr></thead>
+                <tbody id="account-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS (menu only) -->
+        <section class="view" id="view-settings" data-view="settings" hidden>
+          <p class="view-lead">Manage your account, security, and workspace defaults.</p>
+          <div class="settings-shell">
+            <aside class="settings-nav" aria-label="Settings sections">
+              <button type="button" class="settings-tab is-active" data-settings="profile">
+                <span class="settings-tab-ico">◉</span>
+                <span><strong>Profile</strong><small>Name, role, org</small></span>
+              </button>
+              <button type="button" class="settings-tab" data-settings="security">
+                <span class="settings-tab-ico">⚿</span>
+                <span><strong>Security</strong><small>Password</small></span>
+              </button>
+              <button type="button" class="settings-tab" data-settings="prefs">
+                <span class="settings-tab-ico">☰</span>
+                <span><strong>Preferences</strong><small>Landing & tips</small></span>
+              </button>
+              <button type="button" class="settings-tab" data-settings="notify">
+                <span class="settings-tab-ico">◎</span>
+                <span><strong>Notifications</strong><small>Alerts & digests</small></span>
+              </button>
+            </aside>
+
+            <div class="settings-panels">
+              <article class="settings-panel is-active" data-settings="profile">
+                <header class="settings-panel-h">
+                  <div>
+                    <h2>Profile</h2>
+                    <p>How you appear across Aether FinOps.</p>
+                  </div>
+                </header>
+                <form id="profile-form" class="settings-form">
+                  <div class="settings-fields">
+                    <label>Name<input type="text" id="set-name" required minlength="2" /></label>
+                    <label>Email<input type="email" id="set-email" disabled /></label>
+                    <label>Role
+                      <select id="set-role-select">
+                        <option>FinOps Analyst</option>
+                        <option>Platform Engineer</option>
+                        <option>Engineering Manager</option>
+                        <option>Finance Partner</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="settings-grid">
+                    <div><label>Organization</label><strong id="set-org">—</strong></div>
+                    <div><label>Org ID</label><strong id="set-org-id">—</strong></div>
+                  </div>
+                  <div class="settings-actions">
+                    <button type="submit" class="btn btn-primary">Save profile</button>
+                    <p class="status" id="profile-status"></p>
+                  </div>
+                </form>
+              </article>
+
+              <article class="settings-panel" data-settings="security" hidden>
+                <header class="settings-panel-h">
+                  <div>
+                    <h2>Security</h2>
+                    <p>Update your password. You will use it on the next sign-in.</p>
+                  </div>
+                </header>
+                <form id="password-form" class="settings-form">
+                  <div class="settings-fields narrow">
+                    <label>Current password<input type="password" id="pw-current" required minlength="4" autocomplete="current-password" /></label>
+                    <label>New password<input type="password" id="pw-new" required minlength="8" autocomplete="new-password" /></label>
+                    <label>Confirm new password<input type="password" id="pw-confirm" required minlength="8" autocomplete="new-password" /></label>
+                  </div>
+                  <div class="settings-actions">
+                    <button type="submit" class="btn btn-primary">Update password</button>
+                    <p class="status" id="password-status"></p>
+                  </div>
+                </form>
+              </article>
+
+              <article class="settings-panel" data-settings="prefs" hidden>
+                <header class="settings-panel-h">
+                  <div>
+                    <h2>Preferences</h2>
+                    <p>Defaults for your console experience.</p>
+                  </div>
+                </header>
+                <form id="prefs-form" class="settings-form">
+                  <div class="settings-fields narrow">
+                    <label>Preferred start page
+                      <select id="set-landing">
+                        <option value="overview">Overview</option>
+                        <option value="import">Import</option>
+                        <option value="inventory">Resources</option>
+                        <option value="recommendations">Waste</option>
+                        <option value="spend">Spend</option>
+                        <option value="alerts">Alerts</option>
+                      </select>
+                    </label>
+                    <label>Default savings adoption %
+                      <input type="number" id="set-adoption" min="10" max="100" step="5" value="70" />
+                    </label>
+                    <label class="toggle">
+                      <input type="checkbox" id="set-tips" checked />
+                      <span class="toggle-ui" aria-hidden="true"></span>
+                      <span class="toggle-copy"><strong>Show tips</strong><small>Helpful empty-state guidance</small></span>
+                    </label>
+                  </div>
+                  <div class="settings-actions">
+                    <button type="submit" class="btn btn-primary">Save preferences</button>
+                    <p class="status" id="prefs-status"></p>
+                  </div>
+                </form>
+              </article>
+
+              <article class="settings-panel" data-settings="notify" hidden>
+                <header class="settings-panel-h">
+                  <div>
+                    <h2>Notifications</h2>
+                    <p>Choose what Aether should flag for you.</p>
+                  </div>
+                </header>
+                <form id="notify-form" class="settings-form">
+                  <div class="notify-list">
+                    <label class="toggle">
+                      <input type="checkbox" id="notify-budget" />
+                      <span class="toggle-ui" aria-hidden="true"></span>
+                      <span class="toggle-copy"><strong>Budget alerts</strong><small>When spend nears or exceeds a budget</small></span>
+                    </label>
+                    <label class="toggle">
+                      <input type="checkbox" id="notify-anomaly" />
+                      <span class="toggle-ui" aria-hidden="true"></span>
+                      <span class="toggle-copy"><strong>Spend spikes</strong><small>Unusual MoM cost increases</small></span>
+                    </label>
+                    <label class="toggle">
+                      <input type="checkbox" id="notify-weekly" />
+                      <span class="toggle-ui" aria-hidden="true"></span>
+                      <span class="toggle-copy"><strong>Weekly digest</strong><small>Summary of open waste and savings</small></span>
+                    </label>
+                  </div>
+                  <div class="settings-actions">
+                    <button type="submit" class="btn btn-primary">Save notifications</button>
+                    <p class="status" id="notify-status"></p>
+                  </div>
+                </form>
+                <div class="settings-sub">
+                  <h3>Detection thresholds</h3>
+                  <div class="settings-grid" id="threshold-grid">
+                    <div><label>Idle CPU</label><strong id="th-idle">—</strong></div>
+                    <div><label>Rightsizing CPU</label><strong id="th-right">—</strong></div>
+                    <div><label>Idle days</label><strong id="th-days">—</strong></div>
+                    <div><label>Disk age</label><strong id="th-disk">—</strong></div>
+                    <div><label>Snapshot age</label><strong id="th-snap">—</strong></div>
+                    <div><label>Spike %</label><strong id="th-anom">—</strong></div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- hidden stubs for monitors view id if referenced -->
+      </main>
+
+      <footer class="footer">
+        <span><strong>Aether</strong> · import billing → detect orphans → export decommission CLI</span>
+        <span id="sync">…</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="drawer" hidden>
+    <div class="drawer-h">
+      <div>
+        <p class="eyebrow" id="d-meta">—</p>
+        <h2 id="d-title">—</h2>
+      </div>
+      <button type="button" class="btn" id="drawer-close">Close</button>
+    </div>
+    <div class="drawer-kpis">
+      <div><label>$/mo</label><strong id="d-monthly">—</strong></div>
+      <div><label>$/yr</label><strong id="d-annual">—</strong></div>
+      <div><label>Effort</label><strong id="d-effort">—</strong></div>
+      <div><label>Risk</label><strong id="d-risk">—</strong></div>
+    </div>
+    <div class="drawer-tabs">
+      <button type="button" class="dtab is-active" data-dtab="overview">Why</button>
+      <button type="button" class="dtab" data-dtab="commands">CLI</button>
+      <button type="button" class="dtab" data-dtab="workflow">Status</button>
+    </div>
+    <div class="dtab-panel is-active" data-dtab="overview">
+      <p class="drawer-desc" id="d-desc"></p>
+      <h3>Before you run</h3>
+      <ol id="d-prechecks" class="prechecks"></ol>
+      <div class="resource-facts" id="d-facts"></div>
+    </div>
+    <div class="dtab-panel" data-dtab="commands" hidden>
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-primary" id="btn-copy-cli">Copy CLI</button>
+        <button type="button" class="btn" id="btn-copy-api">Copy API</button>
+      </div>
+      <pre id="d-cli" class="code"></pre>
+      <pre id="d-api" class="code"></pre>
+      <p class="note">Not auto-run. Paste after approval.</p>
+    </div>
+    <div class="dtab-panel" data-dtab="workflow" hidden>
+      <div class="drawer-actions">
+        <select id="d-status">
+          <option value="open">open</option>
+          <option value="acknowledged">acknowledged</option>
+          <option value="approved">approved</option>
+          <option value="remediated">remediated</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="btn-status">Save</button>
+      </div>
+      <p class="status" id="d-status-msg"></p>
+      <div class="list" id="d-activity"></div>
+    </div>
+  </aside>
+
+  <script src="/static/app.js?v=32"></script>
+</body>
+</html>

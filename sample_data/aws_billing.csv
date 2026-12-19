@@ -1,0 +1,27 @@
+provider,account_id,account_name,service,resource_id,usage_type,region,usage_amount,cost_usd,billing_period
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0idle999888777666,BoxUsage:m5.xlarge,us-east-1,730,210.00,2026-10
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0busy1234567890ab,BoxUsage:m5.large,us-east-1,730,160.00,2026-10
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0rightsize555444333,BoxUsage:m5.2xlarge,us-east-1,730,380.00,2026-10
+aws,123456789012,AWS Production,Amazon Elastic Block Store,vol-0a1b2c3d4e5f67890,EBS:VolumeUsage.gp3,us-east-1,1000,80.00,2026-10
+aws,123456789012,AWS Production,Amazon Relational Database Service,reporting-db-old,InstanceUsage:db.r5.large,us-east-1,730,300.00,2026-10
+aws,123456789012,AWS Production,Amazon VPC,nat-0abcdeadbeef001,NatGateway-Hours,us-east-1,730,32.00,2026-10
+aws,123456789012,AWS Production,Amazon Simple Storage Service,,TimedStorage-ByteHrs,us-east-1,1200000,70.00,2026-10
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0idle999888777666,BoxUsage:m5.xlarge,us-east-1,730,230.00,2026-11
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0busy1234567890ab,BoxUsage:m5.large,us-east-1,730,170.00,2026-11
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0rightsize555444333,BoxUsage:m5.2xlarge,us-east-1,730,400.00,2026-11
+aws,123456789012,AWS Production,Amazon Elastic Block Store,vol-0a1b2c3d4e5f67890,EBS:VolumeUsage.gp3,us-east-1,1000,84.00,2026-11
+aws,123456789012,AWS Production,Amazon Relational Database Service,reporting-db-old,InstanceUsage:db.r5.large,us-east-1,730,310.00,2026-11
+aws,123456789012,AWS Production,Amazon VPC,nat-0abcdeadbeef001,NatGateway-Hours,us-east-1,730,34.00,2026-11
+aws,123456789012,AWS Production,Amazon Simple Storage Service,,TimedStorage-ByteHrs,us-east-1,1400000,82.00,2026-11
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0idle999888777666,BoxUsage:m5.xlarge,us-east-1,730,245.00,2026-12
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0busy1234567890ab,BoxUsage:m5.large,us-east-1,730,180.00,2026-12
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0rightsize555444333,BoxUsage:m5.2xlarge,us-east-1,730,420.00,2026-12
+aws,123456789012,AWS Production,Amazon Elastic Block Store,vol-0a1b2c3d4e5f67890,EBS:VolumeUsage.gp3,us-east-1,1000,87.50,2026-12
+aws,123456789012,AWS Production,Amazon Elastic Block Store,vol-0f9e8d7c6b5a43210,EBS:VolumeUsage.gp3,us-east-1,500,40.00,2026-12
+aws,123456789012,AWS Production,Amazon VPC,eipalloc-0aa11bb22cc33dd44,PublicIPv4:IdleAddress,us-east-1,730,3.65,2026-12
+aws,123456789012,AWS Production,Amazon Relational Database Service,reporting-db-old,InstanceUsage:db.r5.large,us-east-1,730,320.00,2026-12
+aws,123456789012,AWS Production,Amazon VPC,nat-0abcdeadbeef001,NatGateway-Hours,us-east-1,730,37.00,2026-12
+aws,123456789012,AWS Production,Amazon Elastic Block Store,snap-0oldbackup998877,EBS:SnapshotUsage,us-east-1,800,40.00,2026-12
+aws,123456789012,AWS Production,Amazon Elastic Compute Cloud,i-0stopped111222333,EBS:VolumeUsage.gp3,us-west-2,200,16.00,2026-12
+aws,123456789012,AWS Production,Amazon Simple Storage Service,,TimedStorage-ByteHrs,us-east-1,1500000,95.40,2026-12
+aws,123456789012,AWS Production,AWS Lambda,,Lambda-GB-Second,us-east-1,2500000,42.10,2026-12

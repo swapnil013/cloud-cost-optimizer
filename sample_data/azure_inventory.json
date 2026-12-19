@@ -1,0 +1,88 @@
+{
+  "resources": [
+    {
+      "account_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      "account_name": "Azure Shared Services",
+      "resource_id": "/subscriptions/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/resourceGroups/rg-finops/providers/Microsoft.Compute/disks/orphan-disk-01",
+      "resource_type": "managed_disk",
+      "name": "orphan-disk-01",
+      "region": "eastus",
+      "status": "Unattached",
+      "attached_to": null,
+      "storage_gb": 512,
+      "last_activity_at": "2025-11-01T00:00:00",
+      "monthly_cost_usd": 64.0,
+      "tags": {"costCenter": "platform"}
+    },
+    {
+      "account_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      "account_name": "Azure Shared Services",
+      "resource_id": "/subscriptions/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/resourceGroups/rg-finops/providers/Microsoft.Compute/virtualMachines/idle-etl-vm",
+      "resource_type": "virtual_machine",
+      "name": "idle-etl-vm",
+      "region": "eastus",
+      "status": "running",
+      "instance_type": "Standard_D4s_v3",
+      "cpu_avg_7d": 3.2,
+      "mem_avg_7d": 18.0,
+      "last_activity_at": "2025-10-20T00:00:00",
+      "monthly_cost_usd": 210.0,
+      "tags": {"team": "data", "Env": "prod"}
+    },
+    {
+      "account_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      "account_name": "Azure Shared Services",
+      "resource_id": "/subscriptions/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/resourceGroups/rg-finops/providers/Microsoft.Compute/virtualMachines/ml-scoring-01",
+      "resource_type": "virtual_machine",
+      "name": "ml-scoring-01",
+      "region": "eastus",
+      "status": "running",
+      "instance_type": "Standard_D8s_v3",
+      "cpu_avg_7d": 11.5,
+      "mem_avg_7d": 30.0,
+      "last_activity_at": "2026-12-17T22:00:00",
+      "monthly_cost_usd": 380.0,
+      "tags": {"team": "ml", "Env": "prod", "Owner": "ml-platform", "costCenter": "ai"}
+    },
+    {
+      "account_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      "account_name": "Azure Shared Services",
+      "resource_id": "/subscriptions/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/resourceGroups/rg-finops/providers/Microsoft.Network/publicIPAddresses/unused-pip-01",
+      "resource_type": "public_ip",
+      "name": "unused-pip-01",
+      "region": "eastus",
+      "status": "Succeeded",
+      "attached_to": null,
+      "monthly_cost_usd": 3.65,
+      "tags": {"team": "network", "Env": "prod", "costCenter": "net"}
+    },
+    {
+      "account_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      "account_name": "Azure Shared Services",
+      "resource_id": "/subscriptions/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/resourceGroups/rg-finops/providers/Microsoft.Compute/virtualMachines/web-front-01",
+      "resource_type": "virtual_machine",
+      "name": "web-front-01",
+      "region": "eastus",
+      "status": "running",
+      "instance_type": "Standard_D2s_v3",
+      "cpu_avg_7d": 38.0,
+      "mem_avg_7d": 55.0,
+      "last_activity_at": "2026-12-18T01:00:00",
+      "monthly_cost_usd": 150.0,
+      "tags": {"team": "web", "Owner": "web", "Env": "prod", "costCenter": "digital"}
+    },
+    {
+      "account_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      "account_name": "Azure Shared Services",
+      "resource_id": "/subscriptions/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/resourceGroups/rg-finops/providers/Microsoft.Compute/snapshots/old-os-snap-01",
+      "resource_type": "snapshot",
+      "name": "old-os-snap-01",
+      "region": "eastus",
+      "status": "Succeeded",
+      "storage_gb": 128,
+      "last_activity_at": "2024-10-01T00:00:00",
+      "monthly_cost_usd": 8.0,
+      "tags": {"Owner": "platform", "Env": "prod", "costCenter": "shared"}
+    }
+  ]
+}

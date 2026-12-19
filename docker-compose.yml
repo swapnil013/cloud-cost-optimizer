@@ -1,0 +1,10 @@
+services:
+  cost-optimizer:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./sample_data:/app/sample_data:ro
+    environment:
+      CCO_DATABASE_URL: sqlite:///./data/cost_optimizer.db

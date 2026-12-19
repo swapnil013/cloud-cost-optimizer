@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign up · Aether</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=33" />
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <aside class="auth-hero">
+      <div class="auth-brand">
+        <div class="mark">Æ</div>
+        <div>
+          <strong>Aether</strong>
+          <span>FinOps console</span>
+        </div>
+      </div>
+      <div class="auth-hero-copy">
+        <h1>Your own empty workspace</h1>
+        <p>New accounts start clean — no shared demo pollution. Import your exports or load a sample estate when you’re ready.</p>
+        <ul class="auth-bullets">
+          <li>Tenant-scoped findings and spend</li>
+          <li>Orphan detection across AWS + Azure</li>
+          <li>Human-gated CLI / API remediation packs</li>
+        </ul>
+      </div>
+      <p class="auth-foot">Password stored with PBKDF2 · isolated org_id</p>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        <p class="eyebrow">Get started</p>
+        <h2>Create account</h2>
+        <p class="auth-help">Takes a minute. You’ll land on an empty workspace.</p>
+
+        <form id="register-form" class="auth-form">
+          <label>Name
+            <input type="text" id="reg-name" required minlength="2" autocomplete="name" placeholder="Your name" />
+          </label>
+          <label>Work email
+            <input type="email" id="reg-email" required autocomplete="email" placeholder="you@company.com" />
+          </label>
+          <label>Organization
+            <input type="text" id="reg-org" placeholder="Your company" required />
+          </label>
+          <label>Role
+            <select id="reg-role">
+              <option>FinOps Analyst</option>
+              <option>Platform Engineer</option>
+              <option>Finance Partner</option>
+            </select>
+          </label>
+          <label>Password
+            <input type="password" id="reg-password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
+          </label>
+          <button type="submit" class="btn btn-primary btn-block" id="register-btn">Create account</button>
+          <p class="status error" id="register-error" hidden></p>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a class="auth-link" href="/login">Sign in</a></p>
+      </div>
+      <p class="auth-credit">Swapnil Pandey</p>
+    </main>
+  </div>
+  <script src="/static/auth-signup.js?v=24"></script>
+</body>
+</html>
