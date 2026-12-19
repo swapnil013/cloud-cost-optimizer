@@ -183,3 +183,13 @@ once testing is done then also validate it "4. Phase 3: The Vibe Coding Workflow
 **Agent actions:** Confirmed Prompt 1 matches required Lead Architect kickoff; Cursor-only audit in `prompts.md`; all five submission artifacts present and checked in `SUBMISSION_CHECKLIST.md`; public repo on `swapnil013`; cloud teardown confirmation present; re-tested and pushed UI polish.
 
 ---
+
+## Prompt 14 — Data not coming
+
+```
+data is not coming please verify
+```
+
+**Agent actions:** Found incomplete restored `app.js` (missing `renderCosts` / runbook / savings-plan helpers and sample-estate wiring). Restored bindings, verified demo summary ($2,444 spend · 18 findings · 16 resources), pytest 13/13, hard-reload confirmed in browser; pushed fix.
+
+---
