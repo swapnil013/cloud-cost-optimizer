@@ -33,9 +33,64 @@
   let portfolio = null;
   let workspaceConfig = null;
   let activeFindingId = null;
+  let selectedFindingIds = new Set();
 
   const effortRank = { low: 0, medium: 1, high: 2 };
   const riskRank = { low: 0, medium: 1, high: 2, critical: 3 };
+
+  function emptyList(msg) {
+    return `<div class="list-item"><p>${escapeHtml(msg)}</p></div>`;
+  }
+
+  function isMobileNav() {
+    return window.matchMedia("(max-width: 900px)").matches;
+  }
+
+  function setSidebarExpanded(expanded) {
+    const shell = $("#shell");
+    const btn = $("#btn-sidebar");
+    const backdrop = $("#sidebar-backdrop");
+    if (!shell) return;
+    if (!isMobileNav()) {
+      shell.classList.toggle("sidebar-collapsed", !expanded);
+      shell.classList.remove("sidebar-open");
+      if (backdrop) backdrop.hidden = true;
+      if (btn) btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      document.body.style.overflow = "";
+      return;
+    }
+    shell.classList.toggle("sidebar-open", expanded);
+    shell.classList.remove("sidebar-collapsed");
+    if (backdrop) backdrop.hidden = !expanded;
+    if (btn) btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    document.body.style.overflow = expanded ? "hidden" : "";
+  }
+
+  async function downloadRunbookPack(ids) {
+    const qs = ids?.length ? `?ids=${ids.join(",")}` : "";
+    const res = await api(`/api/runbooks/download${qs}`);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = ids?.length ? "finops-selected-runbooks.zip" : "finops-runbook-pack.zip";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function loadSampleEstate(statusEl) {
+    const el = statusEl || $("#load-samples-status") || $("#ingest-status");
+    if (el) el.textContent = "Loading sample estate…";
+    try {
+      const result = await api("/api/workspace/load-samples", { method: "POST" });
+      await refresh();
+      if (el) el.textContent = result.message || "Sample estate loaded";
+      showView("overview");
+    } catch (err) {
+      if (el) el.textContent = err.message;
+      throw err;
+    }
+  }
 
   function loadSession() {
     try {
@@ -152,6 +207,7 @@
   }
 
   function bars(el, data, amber = false) {
+    if (!el) return;
     const entries = Object.entries(data || {});
     if (!entries.length) {
       el.innerHTML = `<p class="status">No data yet. Open <button type="button" class="link js-goto-import">Import data</button> and load a sample file.</p>`;
@@ -254,23 +310,63 @@
     });
   }
 
+  function fillUniqueOptions(selectEl, values, allLabel) {
+    if (!selectEl) return;
+    const current = selectEl.value;
+    const opts = [...new Set(values.filter(Boolean))].sort((a, b) =>
+      String(a).localeCompare(String(b))
+    );
+    selectEl.innerHTML =
+      `<option value="">${escapeHtml(allLabel)}</option>` +
+      opts.map((v) => `<option value="${escapeHtml(String(v))}">${escapeHtml(String(v))}</option>`).join("");
+    if (opts.map(String).includes(String(current)) || current === "") selectEl.value = current;
+  }
+
   function renderInventory() {
+    const body = $("#inv-rows");
+    if (!body) return;
+    fillUniqueOptions($("#inv-type"), resources.map((r) => r.resource_type), "All types");
+    fillUniqueOptions(
+      $("#inv-region"),
+      resources.map((r) => r.region).filter((r) => r && r !== "n/a"),
+      "All regions"
+    );
     const q = ($("#inv-q")?.value || "").trim().toLowerCase();
     const provider = $("#inv-provider")?.value || "";
+    const type = $("#inv-type")?.value || "";
+    const region = $("#inv-region")?.value || "";
+    const sort = $("#inv-sort")?.value || "cost_desc";
     let rows = [...resources];
     if (provider) rows = rows.filter((r) => r.provider === provider);
+    if (type) rows = rows.filter((r) => r.resource_type === type);
+    if (region) rows = rows.filter((r) => r.region === region);
     if (q) {
       rows = rows.filter(
         (r) =>
           (r.name || "").toLowerCase().includes(q) ||
           (r.resource_id || "").toLowerCase().includes(q) ||
-          (r.instance_type || "").toLowerCase().includes(q)
+          (r.instance_type || "").toLowerCase().includes(q) ||
+          (r.resource_type || "").toLowerCase().includes(q)
       );
     }
-    const body = $("#inv-rows");
-    if (!body) return;
+    if (sort === "cost_asc") rows.sort((a, b) => (a.monthly_cost_usd || 0) - (b.monthly_cost_usd || 0));
+    else if (sort === "name") rows.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    else if (sort === "cpu") rows.sort((a, b) => (b.cpu_avg_7d ?? -1) - (a.cpu_avg_7d ?? -1));
+    else if (sort === "type")
+      rows.sort((a, b) => String(a.resource_type || "").localeCompare(String(b.resource_type || "")));
+    else rows.sort((a, b) => (b.monthly_cost_usd || 0) - (a.monthly_cost_usd || 0));
+    const meta = $("#inv-filter-meta");
+    if (meta) {
+      meta.textContent = resources.length
+        ? `Showing ${rows.length} of ${resources.length} resources`
+        : "No resources in this workspace yet";
+    }
+    if (!resources.length) {
+      body.innerHTML = `<tr><td colspan="7">No resources yet. Import inventory or load the sample estate.</td></tr>`;
+      return;
+    }
     if (!rows.length) {
-      body.innerHTML = `<tr><td colspan="7">No resources. Import aws_inventory.json or azure_inventory.json from Import data.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="7">No resources match these filters.</td></tr>`;
       return;
     }
     body.innerHTML = rows
@@ -279,7 +375,7 @@
         <td><strong>${escapeHtml(r.name || r.resource_id)}</strong><div class="meta">${escapeHtml(r.resource_id)}</div></td>
         <td>${escapeHtml(r.resource_type)}</td>
         <td><span class="pill ${r.provider}">${r.provider.toUpperCase()}</span></td>
-        <td>${escapeHtml(r.instance_type || "—")}</td>
+        <td>${escapeHtml(r.instance_type || (r.storage_gb != null ? `${r.storage_gb} GB` : "—"))}</td>
         <td>${r.cpu_avg_7d != null ? Number(r.cpu_avg_7d).toFixed(1) : "—"}</td>
         <td>${escapeHtml(r.region || "—")}</td>
         <td>${money(r.monthly_cost_usd)}</td>
@@ -288,14 +384,41 @@
       .join("");
   }
 
-  function renderAccounts(accounts) {
+  function renderAccounts() {
     const body = $("#account-rows");
     if (!body) return;
+    const accounts = cloudAccounts;
+    const q = ($("#acct-q")?.value || "").trim().toLowerCase();
+    const provider = $("#acct-provider")?.value || "";
+    const sort = $("#acct-sort")?.value || "name";
+    let rows = [...accounts];
+    if (provider) rows = rows.filter((a) => a.provider === provider);
+    if (q) {
+      rows = rows.filter(
+        (a) =>
+          (a.name || "").toLowerCase().includes(q) ||
+          (a.account_id || "").toLowerCase().includes(q)
+      );
+    }
+    if (sort === "provider") rows.sort((a, b) => String(a.provider).localeCompare(String(b.provider)));
+    else if (sort === "newest") rows.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    else if (sort === "oldest") rows.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    else rows.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    const meta = $("#acct-filter-meta");
+    if (meta) {
+      meta.textContent = accounts.length
+        ? `Showing ${rows.length} of ${accounts.length} accounts`
+        : "No cloud accounts yet";
+    }
     if (!accounts.length) {
-      body.innerHTML = `<tr><td colspan="4">No accounts yet — they appear after the first successful import.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="4">No accounts yet — import billing or load the sample estate.</td></tr>`;
       return;
     }
-    body.innerHTML = accounts
+    if (!rows.length) {
+      body.innerHTML = `<tr><td colspan="4">No accounts match these filters.</td></tr>`;
+      return;
+    }
+    body.innerHTML = rows
       .map(
         (a) => `<tr>
         <td><strong>${escapeHtml(a.name)}</strong></td>
@@ -305,6 +428,145 @@
       </tr>`
       )
       .join("");
+  }
+
+  function renderCosts() {
+    const summary = costSummary || {};
+    const provider = $("#c-provider")?.value || "";
+    const serviceSort = $("#c-service-sort")?.value || "spend_desc";
+    const budgetFilter = $("#c-budget")?.value || "";
+    const q = ($("#c-search")?.value || "").trim().toLowerCase();
+
+    let services = Object.entries(summary.cost_by_service || {});
+    if (q) services = services.filter(([name]) => name.toLowerCase().includes(q));
+    if (serviceSort === "spend_asc") services.sort((a, b) => a[1] - b[1]);
+    else if (serviceSort === "name") services.sort((a, b) => a[0].localeCompare(b[0]));
+    else services.sort((a, b) => b[1] - a[1]);
+
+    bars($("#bars-trend"), Object.fromEntries((summary.cost_trend || []).map((p) => [p.period, p.cost_usd])));
+    bars($("#bars-service"), Object.fromEntries(services.slice(0, 12)));
+
+    let budgets = [...costBudgets];
+    if (provider) budgets = budgets.filter((b) => !b.provider || b.provider === provider);
+    if (budgetFilter === "alert") budgets = budgets.filter((b) => b.alert);
+    if (budgetFilter === "ok") budgets = budgets.filter((b) => !b.alert);
+    if (q) budgets = budgets.filter((b) => (b.name || "").toLowerCase().includes(q));
+
+    if ($("#budget-list")) {
+      $("#budget-list").innerHTML = budgets.length
+        ? budgets
+            .map(
+              (b) => `<div class="list-item ${b.alert ? "alert" : ""}">
+            <strong>${escapeHtml(b.name)}</strong>
+            <p>${b.provider ? b.provider.toUpperCase() : "All clouds"} · monthly limit ${money(b.monthly_limit_usd)}</p>
+            <div class="meta">burn ${b.burn_pct}% · spend ${money(b.spend_mtd_usd)}${b.alert ? " · over threshold" : ""}</div>
+          </div>`
+            )
+            .join("")
+        : emptyList(costBudgets.length ? "No budgets match these filters." : "No budgets configured in this demo seed.");
+    }
+
+    let anomalies = [...costAnomalies];
+    let alerts = [...costAlerts];
+    if (provider) {
+      anomalies = anomalies.filter((a) => (a.message || "").toLowerCase().includes(provider));
+      alerts = alerts.filter((a) => (a.title || "").toLowerCase().includes(provider));
+    }
+    if (q) {
+      anomalies = anomalies.filter(
+        (a) => (a.message || "").toLowerCase().includes(q) || (a.kind || "").toLowerCase().includes(q)
+      );
+      alerts = alerts.filter(
+        (a) => (a.title || "").toLowerCase().includes(q) || (a.kind || "").toLowerCase().includes(q)
+      );
+    }
+
+    if ($("#anomaly-list")) {
+      $("#anomaly-list").innerHTML = anomalies.length
+        ? anomalies
+            .map(
+              (a) => `<div class="list-item">
+            <strong>${escapeHtml(a.kind)}</strong>
+            <p>${escapeHtml(a.message)}</p>
+            <div class="meta">${escapeHtml(a.severity)} · ${a.delta_pct}%</div>
+          </div>`
+            )
+            .join("")
+        : emptyList(
+            costAnomalies.length
+              ? "No anomalies match these filters."
+              : "No MoM anomalies. Import multi-month billing CSV to enable trend checks."
+          );
+    }
+    if ($("#alert-list")) {
+      $("#alert-list").innerHTML = alerts.length
+        ? alerts
+            .slice(0, 12)
+            .map(
+              (a) => `<div class="list-item">
+            <strong>${escapeHtml(a.title)}</strong>
+            <p>${escapeHtml(a.kind)} · ${escapeHtml(a.delivery_status)}</p>
+            <div class="meta">${escapeHtml(a.severity)} · ${new Date(a.created_at).toLocaleString()}</div>
+          </div>`
+            )
+            .join("")
+        : emptyList(costAlerts.length ? "No alerts match these filters." : "No alerts yet. Use Sweep alerts after detection.");
+    }
+
+    const meta = $("#cost-filter-meta");
+    if (meta) {
+      const cloudLabel = provider ? provider.toUpperCase() : "all clouds";
+      meta.textContent = `Viewing ${cloudLabel} · ${services.length} services · ${budgets.length} budgets`;
+    }
+  }
+
+  function renderAlerts() {
+    renderCosts();
+  }
+
+  function renderSavingsPlan() {
+    const weekEl = $("#plan-week");
+    const monthEl = $("#plan-month");
+    if (!weekEl || !monthEl) return;
+    const open = opportunities.filter((o) => o.status === "open" || !o.status);
+    const week = [...open]
+      .filter((o) => o.effort === "low")
+      .sort((a, b) => b.monthly_savings_usd - a.monthly_savings_usd)
+      .slice(0, 4);
+    const weekIds = new Set(week.map((o) => o.finding_id));
+    const month = [...open]
+      .filter((o) => !weekIds.has(o.finding_id))
+      .sort((a, b) => b.monthly_savings_usd - a.monthly_savings_usd)
+      .slice(0, 4);
+    const row = (o) => `<button type="button" class="plan-item" data-open="${o.finding_id}">
+        <div>
+          <strong>${escapeHtml(o.title)}</strong>
+          <p>${o.provider.toUpperCase()} · ${escapeHtml(o.effort)} effort · ${escapeHtml(o.status || "open")}</p>
+        </div>
+        <span class="plan-save">${money(o.monthly_savings_usd)}/mo</span>
+      </button>`;
+    weekEl.innerHTML = week.length
+      ? week.map(row).join("")
+      : `<p class="status">No low-effort open findings. Scan after import or review Waste.</p>`;
+    monthEl.innerHTML = month.length
+      ? month.map(row).join("")
+      : `<p class="status">Queue is empty or already covered in this week.</p>`;
+    [...weekEl.querySelectorAll("[data-open]"), ...monthEl.querySelectorAll("[data-open]")].forEach((btn) => {
+      btn.addEventListener("click", () => openDrawer(Number(btn.dataset.open)));
+    });
+    const exportWeek = $("#btn-export-week");
+    if (exportWeek) {
+      exportWeek.disabled = week.length === 0;
+      exportWeek.dataset.ids = week.map((o) => o.finding_id).join(",");
+    }
+  }
+
+  function updateWorkspaceVisibility() {
+    const empty = $("#empty-workspace");
+    const populated = $("#populated-workspace");
+    const hasData = (resources && resources.length > 0) || (opportunities && opportunities.length > 0);
+    if (empty) empty.hidden = hasData;
+    if (populated) populated.hidden = !hasData;
   }
 
   function renderSamples() {
@@ -495,6 +757,13 @@
     portfolio = port;
     auditLogs = audit;
     workspaceConfig = config;
+    cloudAccounts = accounts;
+    costBudgets = budgets;
+    costAnomalies = anomalies;
+    costAlerts = alerts;
+    costSummary = summary;
+
+    updateWorkspaceVisibility();
 
     $("#k-spend").textContent = money(summary.total_monthly_cost_usd);
     $("#k-period").textContent = summary.latest_period
@@ -527,43 +796,6 @@
     bars($("#bars-trend"), Object.fromEntries((summary.cost_trend || []).map((p) => [p.period, p.cost_usd])));
     bars($("#bars-service"), summary.cost_by_service);
 
-    $("#budget-list").innerHTML = budgets.length
-      ? budgets
-          .map(
-            (b) => `<div class="list-item ${b.alert ? "alert" : ""}">
-          <strong>${escapeHtml(b.name)}</strong>
-          <p>${b.provider ? b.provider.toUpperCase() : "All clouds"} · monthly limit ${money(b.monthly_limit_usd)}</p>
-          <div class="meta">burn ${b.burn_pct}% · spend ${money(b.spend_mtd_usd)}${b.alert ? " · over threshold" : ""}</div>
-        </div>`
-          )
-          .join("")
-      : `<div class="list-item"><p>No budgets configured in this demo seed.</p></div>`;
-
-    $("#anomaly-list").innerHTML = anomalies.length
-      ? anomalies
-          .map(
-            (a) => `<div class="list-item">
-          <strong>${escapeHtml(a.kind)}</strong>
-          <p>${escapeHtml(a.message)}</p>
-          <div class="meta">${a.severity} · ${a.delta_pct}%</div>
-        </div>`
-          )
-          .join("")
-      : `<div class="list-item"><p>No MoM anomalies. Import multi-month billing CSV to enable trend checks.</p></div>`;
-
-    $("#alert-list").innerHTML = alerts.length
-      ? alerts
-          .slice(0, 12)
-          .map(
-            (a) => `<div class="list-item">
-          <strong>${escapeHtml(a.title)}</strong>
-          <p>${escapeHtml(a.kind)} · ${escapeHtml(a.delivery_status)}</p>
-          <div class="meta">${a.severity} · ${new Date(a.created_at).toLocaleString()}</div>
-        </div>`
-          )
-          .join("")
-      : `<div class="list-item"><p>No alerts yet. Use Sweep alerts after detection.</p></div>`;
-
     $("#audit-list").innerHTML = audit.length
       ? audit
           .slice(0, 12)
@@ -577,13 +809,15 @@
           .join("")
       : `<div class="list-item"><p>No audit events yet.</p></div>`;
 
-    renderAccounts(accounts);
+    renderAccounts();
     renderPortfolio();
     renderTopRecos();
     renderRecommendations();
     renderInventory();
     renderSamples();
     renderThresholds();
+    renderSavingsPlan();
+    renderCosts();
     await runSimulator();
     $("#sync").textContent = `Synced ${new Date().toLocaleTimeString()}`;
   }
@@ -604,10 +838,30 @@
     });
     $$(".dtab").forEach((tab) => tab.addEventListener("click", () => showDrawerTab(tab.dataset.dtab)));
 
-    $("#btn-sidebar").addEventListener("click", () => {
-      const shell = $("#shell");
-      if (window.matchMedia("(max-width: 900px)").matches) shell.classList.toggle("sidebar-open");
-      else shell.classList.toggle("sidebar-collapsed");
+    $("#btn-sidebar")?.addEventListener("click", () => {
+      if (isMobileNav()) setSidebarExpanded(!$("#shell")?.classList.contains("sidebar-open"));
+      else setSidebarExpanded($("#shell")?.classList.contains("sidebar-collapsed"));
+    });
+    $("#sidebar-backdrop")?.addEventListener("click", () => setSidebarExpanded(false));
+
+    $("#btn-load-samples")?.addEventListener("click", async () => {
+      try {
+        await loadSampleEstate($("#load-samples-status"));
+      } catch {
+        /* status already set */
+      }
+    });
+    $("#btn-load-samples-data")?.addEventListener("click", async () => {
+      try {
+        await loadSampleEstate($("#ingest-status"));
+      } catch {
+        /* status already set */
+      }
+    });
+    $("#btn-next-review")?.addEventListener("click", () => {
+      const top = opportunities.find((o) => o.status === "open") || opportunities[0];
+      if (top) openDrawer(top.finding_id);
+      else showView("recommendations");
     });
 
     $("#user-menu-btn").addEventListener("click", (e) => {
